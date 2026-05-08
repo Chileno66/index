@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<!-- saved from url=(0057)file:///Users/andreasnaujoks/Downloads/anwesenheit_4.html -->
+<html lang="de"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Anwesenheit">
+<title>Anwesenheit</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f0;--surface:#fff;--surface2:#f0f0eb;--border:#e0e0d8;--border2:#c8c8c0;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --green:#0f6e56;--green-bg:#eaf3de;--green-mid:#5dcaa5;
+  --radius:10px;--radius-sm:7px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1e;--surface:#2c2c2e;--surface2:#3a3a3c;--border:#48484a;--border2:#636366;
+  --text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;
+  --green:#5dcaa5;--green-bg:#0f3028;--green-mid:#1d9e75;
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:var(--bg);min-height:100vh;color:var(--text)}
+.topbar{background:var(--surface);border-bottom:0.5px solid var(--border);padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.topbar h1{font-size:17px;font-weight:600;white-space:nowrap}
+.klasse-row{display:flex;align-items:center;gap:6px}
+select{font-size:15px;padding:7px 10px;border-radius:var(--radius-sm);border:0.5px solid var(--border2);background:var(--surface2);color:var(--text);min-width:100px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:28px}
+.btn{font-size:14px;padding:7px 13px;border-radius:var(--radius-sm);border:0.5px solid var(--border2);background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.btn:active{opacity:0.7}
+.btn-danger{border-color:#f09595;color:#a32d2d}
+.btn-add{border-color:var(--green-mid);color:var(--green)}
+.btn-icon{font-size:16px;padding:7px 10px}
+.spacer{flex:1}
+.table-wrap{overflow-x:auto;padding:12px 16px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;background:var(--surface);border-radius:var(--radius);overflow:hidden;border:0.5px solid var(--border);min-width:100%}
+thead tr:first-child th{font-size:12px;font-weight:500;color:var(--text2);padding:10px 8px 4px;border-bottom:none;border-right:0.5px solid var(--border);background:var(--surface2);text-align:center;white-space:nowrap}
+thead tr:first-child th.s0{text-align:left;min-width:110px;position:sticky;left:0;z-index:2}
+thead tr:first-child th.s1{text-align:left;min-width:90px;position:sticky;left:110px;z-index:2}
+thead tr.subhead th{font-size:11px;font-weight:400;color:var(--text2);padding:2px 8px 8px;border-bottom:0.5px solid var(--border);border-right:0.5px solid var(--border);background:var(--surface2);text-align:center;white-space:nowrap}
+thead tr.subhead th.s0{position:sticky;left:0;z-index:2}
+thead tr.subhead th.s1{position:sticky;left:110px;z-index:2}
+thead tr.subhead th.sum-sub{color:var(--green);font-weight:500}
+th.sum-group{background:var(--green-bg);color:var(--green)}
+td{padding:5px 4px;border-bottom:0.5px solid var(--border);border-right:0.5px solid var(--border);text-align:center;vertical-align:middle}
+td.s0{text-align:left;padding:5px 8px;font-size:14px;font-weight:500;color:var(--text);position:sticky;left:0;background:var(--surface);z-index:1;white-space:nowrap}
+td.s1{text-align:left;padding:5px 8px;font-size:14px;color:var(--text2);position:sticky;left:110px;background:var(--surface);z-index:1;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tfoot td{background:var(--surface2);font-size:12px;font-weight:500;padding:7px 4px;border-top:0.5px solid var(--border2);text-align:center;color:var(--text2)}
+tfoot td.s0{text-align:left;padding:7px 8px;position:sticky;left:0;background:var(--surface2);z-index:1}
+tfoot td.s1{position:sticky;left:110px;background:var(--surface2);z-index:1}
+tfoot td.col-sum{color:var(--green)}
+
+/* cell button – shows today's mark */
+.cell-btn{width:48px;height:44px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto;border-radius:8px;font-size:20px;flex-direction:column;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative}
+.cell-btn:active{background:var(--surface2)}
+.cell-btn.today{background:var(--green-bg);color:var(--green)}
+.date-chip{font-size:10px;color:var(--green);display:block;font-weight:400;line-height:1.2}
+
+/* past-count badge on cell */
+.past-badge{position:absolute;top:3px;right:3px;font-size:9px;font-weight:600;color:var(--green);background:transparent;line-height:1}
+
+.col-del{font-size:11px;padding:2px 5px;border:0.5px solid var(--border2);border-radius:5px;background:transparent;color:var(--text3);cursor:pointer;line-height:1.4;-webkit-tap-highlight-color:transparent}
+.sum-td{font-size:15px;font-weight:600;color:var(--green)}
+.sum-td-zero{font-size:13px;color:var(--text3)}
+.sum-td-bg{background:var(--green-bg)}
+.empty{text-align:center;padding:48px;color:var(--text2);font-size:15px}
+.sort-row{display:flex;align-items:center;gap:8px;padding:8px 16px 0;flex-wrap:wrap}
+.sort-row label{font-size:13px;color:var(--text2)}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+@media(min-height:600px){.modal-bg{align-items:center}}
+.modal{background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;padding:20px;width:100%;max-width:480px;border:0.5px solid var(--border);padding-bottom:max(20px,env(safe-area-inset-bottom))}
+@media(min-height:600px){.modal{border-radius:var(--radius);margin:16px;padding-bottom:20px}}
+.modal h2{font-size:17px;font-weight:600;margin-bottom:14px}
+.modal input[type=text]{display:block;font-size:16px;padding:10px 12px;border-radius:var(--radius-sm);border:0.5px solid var(--border2);background:var(--surface2);color:var(--text)}
+.input-row{display:flex;gap:8px;margin-bottom:10px}
+.input-row input{flex:1;min-width:0}
+.input-full{width:100%;margin-bottom:10px}
+.modal textarea{width:100%;margin-bottom:10px;display:block;font-size:14px;padding:10px 12px;border-radius:var(--radius-sm);border:0.5px solid var(--border2);background:var(--surface2);color:var(--text);height:150px;resize:vertical;font-family:inherit}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.sheet-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:0.5px solid var(--border);cursor:pointer}
+.sheet-item:last-child{border-bottom:none}
+.sheet-item-icon{font-size:18px;width:28px;text-align:center}
+.sheet-item-label{font-size:15px;color:var(--text);flex:1}
+.sheet-item-label.danger{color:#a32d2d}
+.hint{font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5}
+.csv-drop{border:1.5px dashed var(--border2);border-radius:var(--radius-sm);padding:16px;text-align:center;font-size:14px;color:var(--text2);margin-bottom:10px;cursor:pointer}
+.csv-drop.over{border-color:var(--green-mid);color:var(--green)}
+.lbl{font-size:12px;color:var(--text2);margin-bottom:4px}
+
+/* history popover */
+.popover-bg{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.popover{background:var(--surface);border-radius:var(--radius);padding:16px;min-width:220px;max-width:320px;border:0.5px solid var(--border);box-shadow:0 4px 24px rgba(0,0,0,0.18)}
+.popover h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.popover-entry{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--border);font-size:14px}
+.popover-entry:last-of-type{border-bottom:none}
+.popover-del{font-size:11px;padding:2px 6px;border:0.5px solid var(--border2);border-radius:5px;background:transparent;color:#a32d2d;cursor:pointer}
+.popover-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Anwesenheit</h1>
+  <div class="klasse-row">
+    <select id="klasseSelect"><option value="6c">6c</option><option value="9b">9b</option><option value="10b">10b</option><option value="10c">10c</option></select>
+    <button class="btn btn-icon" onclick="openKlasseSheet()" title="Klasse bearbeiten">✎</button>
+  </div>
+  <button class="btn btn-add" onclick="openModal(&#39;modalKlasse&#39;)">+ Klasse</button>
+  <button class="btn btn-add" onclick="openModal(&#39;modalSpalte&#39;)">+ Spalte</button>
+  <div class="spacer"></div>
+  <button class="btn" onclick="exportCSV()">CSV</button>
+  <button class="btn btn-danger" onclick="clearKlasse()">Reset</button>
+</div>
+
+<div class="sort-row">
+  <label>Sortieren:</label>
+  <select id="sortSelect" onchange="renderTable()" style="font-size:13px;padding:4px 28px 4px 8px;min-width:0">
+    <option value="name">Nachname</option>
+    <option value="vname">Vorname</option>
+    <option value="sum_desc">Summe ↓</option>
+    <option value="sum_asc">Summe ↑</option>
+  </select>
+</div>
+
+<div class="table-wrap" id="tableWrap"><table><thead><tr><th class="s0" rowspan="2" style="vertical-align:bottom;border-bottom:0.5px solid var(--border)">Nachname</th><th class="s1" rowspan="2" style="vertical-align:bottom;border-bottom:0.5px solid var(--border)">Vorname</th><th><div style="display:flex;align-items:center;justify-content:center;gap:4px">Vergessene HA<button class="col-del" onclick="delSpalte(0)">×</button></div></th><th><div style="display:flex;align-items:center;justify-content:center;gap:4px">Fehlend<button class="col-del" onclick="delSpalte(1)">×</button></div></th><th><div style="display:flex;align-items:center;justify-content:center;gap:4px">Entschuldigt<button class="col-del" onclick="delSpalte(2)">×</button></div></th><th class="sum-group" colspan="3">Summe je Kategorie</th><th rowspan="2" style="vertical-align:bottom;border-bottom:0.5px solid var(--border)">
+    <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
+      <button class="btn btn-add" style="font-size:12px;padding:4px 8px" onclick="openModal(&#39;modalSchueler&#39;)">+ Name</button>
+      <button class="btn btn-add" style="font-size:12px;padding:4px 8px" onclick="openModal(&#39;modalCSV&#39;)">CSV</button>
+    </div></th></tr><tr class="subhead"><th>heute</th><th>heute</th><th>heute</th><th class="sum-sub">Vergessene HA</th><th class="sum-sub">Fehlend</th><th class="sum-sub">Entschuldigt</th></tr></thead><tbody><tr><td class="s0">Alshokry <button class="col-del" onclick="delSchueler(0)" style="float:right;margin-top:3px">×</button></td><td class="s1">Hassan</td><td><button class="cell-btn today" onclick="toggleToday(&#39;6c&#39;,&#39;Alshokry%7CHassan|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Alshokry%7CHassan|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"><span>✓</span><span class="date-chip">08.05.</span></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Alshokry%7CHassan|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Alshokry%7CHassan|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Alshokry%7CHassan|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Alshokry%7CHassan|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td">1</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Beckmann <button class="col-del" onclick="delSchueler(1)" style="float:right;margin-top:3px">×</button></td><td class="s1">Felix</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Beckmann%7CFelix|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Beckmann%7CFelix|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Beckmann%7CFelix|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Beckmann%7CFelix|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Beckmann%7CFelix|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Beckmann%7CFelix|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Beckmann <button class="col-del" onclick="delSchueler(2)" style="float:right;margin-top:3px">×</button></td><td class="s1">Lukas</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Beckmann%7CLukas|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Beckmann%7CLukas|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn today" onclick="toggleToday(&#39;6c&#39;,&#39;Beckmann%7CLukas|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Beckmann%7CLukas|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"><span>✓</span><span class="date-chip">08.05.</span></button></td><td><button class="cell-btn today" onclick="toggleToday(&#39;6c&#39;,&#39;Beckmann%7CLukas|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Beckmann%7CLukas|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"><span>✓</span><span class="date-chip">08.05.</span></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td">1</td><td class="sum-td-bg sum-td">1</td><td></td></tr><tr><td class="s0">Cosoveanu <button class="col-del" onclick="delSchueler(3)" style="float:right;margin-top:3px">×</button></td><td class="s1">Otilia</td><td><button class="cell-btn today" onclick="toggleToday(&#39;6c&#39;,&#39;Cosoveanu%7COtilia|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Cosoveanu%7COtilia|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"><span>✓</span><span class="date-chip">08.05.</span></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Cosoveanu%7COtilia|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Cosoveanu%7COtilia|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Cosoveanu%7COtilia|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Cosoveanu%7COtilia|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td">1</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Di Felice <button class="col-del" onclick="delSchueler(4)" style="float:right;margin-top:3px">×</button></td><td class="s1">Rafael</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Di%20Felice%7CRafael|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Di%20Felice%7CRafael|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn today" onclick="toggleToday(&#39;6c&#39;,&#39;Di%20Felice%7CRafael|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Di%20Felice%7CRafael|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"><span>✓</span><span class="date-chip">08.05.</span></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Di%20Felice%7CRafael|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Di%20Felice%7CRafael|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td">1</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Dorn <button class="col-del" onclick="delSchueler(5)" style="float:right;margin-top:3px">×</button></td><td class="s1">Carlotta</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Dorn%7CCarlotta|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Dorn%7CCarlotta|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Dorn%7CCarlotta|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Dorn%7CCarlotta|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Dorn%7CCarlotta|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Dorn%7CCarlotta|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Faust <button class="col-del" onclick="delSchueler(6)" style="float:right;margin-top:3px">×</button></td><td class="s1">Benedikt</td><td><button class="cell-btn today" onclick="toggleToday(&#39;6c&#39;,&#39;Faust%7CBenedikt|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Faust%7CBenedikt|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"><span>✓</span><span class="date-chip">08.05.</span></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Faust%7CBenedikt|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Faust%7CBenedikt|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Faust%7CBenedikt|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Faust%7CBenedikt|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td">1</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Finger <button class="col-del" onclick="delSchueler(7)" style="float:right;margin-top:3px">×</button></td><td class="s1">Lena</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Finger%7CLena|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Finger%7CLena|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Finger%7CLena|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Finger%7CLena|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Finger%7CLena|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Finger%7CLena|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Jentsch <button class="col-del" onclick="delSchueler(8)" style="float:right;margin-top:3px">×</button></td><td class="s1">Ben</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Jentsch%7CBen|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Jentsch%7CBen|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Jentsch%7CBen|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Jentsch%7CBen|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Jentsch%7CBen|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Jentsch%7CBen|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Keim <button class="col-del" onclick="delSchueler(9)" style="float:right;margin-top:3px">×</button></td><td class="s1">Michel</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Keim%7CMichel|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Keim%7CMichel|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Keim%7CMichel|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Keim%7CMichel|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Keim%7CMichel|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Keim%7CMichel|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Kierek <button class="col-del" onclick="delSchueler(27)" style="float:right;margin-top:3px">×</button></td><td class="s1">Amelie</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Kierek%7CAmelie|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Kierek%7CAmelie|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Kierek%7CAmelie|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Kierek%7CAmelie|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Kierek%7CAmelie|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Kierek%7CAmelie|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Klatt <button class="col-del" onclick="delSchueler(10)" style="float:right;margin-top:3px">×</button></td><td class="s1">Hannes</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Klatt%7CHannes|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Klatt%7CHannes|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Klatt%7CHannes|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Klatt%7CHannes|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Klatt%7CHannes|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Klatt%7CHannes|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Krusch <button class="col-del" onclick="delSchueler(11)" style="float:right;margin-top:3px">×</button></td><td class="s1">Finn</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Krusch%7CFinn|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Krusch%7CFinn|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Krusch%7CFinn|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Krusch%7CFinn|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Krusch%7CFinn|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Krusch%7CFinn|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Leiner <button class="col-del" onclick="delSchueler(12)" style="float:right;margin-top:3px">×</button></td><td class="s1">Johnny</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Leiner%7CJohnny|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Leiner%7CJohnny|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Leiner%7CJohnny|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Leiner%7CJohnny|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Leiner%7CJohnny|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Leiner%7CJohnny|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Lohner <button class="col-del" onclick="delSchueler(13)" style="float:right;margin-top:3px">×</button></td><td class="s1">Kilian</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Lohner%7CKilian|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Lohner%7CKilian|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Lohner%7CKilian|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Lohner%7CKilian|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Lohner%7CKilian|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Lohner%7CKilian|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Matzker <button class="col-del" onclick="delSchueler(14)" style="float:right;margin-top:3px">×</button></td><td class="s1">Jophiel</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Matzker%7CJophiel|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Matzker%7CJophiel|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Matzker%7CJophiel|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Matzker%7CJophiel|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Matzker%7CJophiel|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Matzker%7CJophiel|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Mayr <button class="col-del" onclick="delSchueler(15)" style="float:right;margin-top:3px">×</button></td><td class="s1">Konstantin</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Mayr%7CKonstantin|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Mayr%7CKonstantin|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Mayr%7CKonstantin|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Mayr%7CKonstantin|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Mayr%7CKonstantin|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Mayr%7CKonstantin|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Mayr <button class="col-del" onclick="delSchueler(16)" style="float:right;margin-top:3px">×</button></td><td class="s1">Manuel</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Mayr%7CManuel|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Mayr%7CManuel|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Mayr%7CManuel|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Mayr%7CManuel|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Mayr%7CManuel|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Mayr%7CManuel|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Nold <button class="col-del" onclick="delSchueler(17)" style="float:right;margin-top:3px">×</button></td><td class="s1">Jonathan</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Nold%7CJonathan|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Nold%7CJonathan|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Nold%7CJonathan|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Nold%7CJonathan|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Nold%7CJonathan|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Nold%7CJonathan|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Pätzel <button class="col-del" onclick="delSchueler(18)" style="float:right;margin-top:3px">×</button></td><td class="s1">Eva</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;P%C3%A4tzel%7CEva|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;P%C3%A4tzel%7CEva|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;P%C3%A4tzel%7CEva|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;P%C3%A4tzel%7CEva|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;P%C3%A4tzel%7CEva|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;P%C3%A4tzel%7CEva|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Prestel <button class="col-del" onclick="delSchueler(19)" style="float:right;margin-top:3px">×</button></td><td class="s1">Simon</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Prestel%7CSimon|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Prestel%7CSimon|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Prestel%7CSimon|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Prestel%7CSimon|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Prestel%7CSimon|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Prestel%7CSimon|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Ray <button class="col-del" onclick="delSchueler(20)" style="float:right;margin-top:3px">×</button></td><td class="s1">Marius</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Ray%7CMarius|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Ray%7CMarius|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Ray%7CMarius|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Ray%7CMarius|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Ray%7CMarius|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Ray%7CMarius|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Röthlein <button class="col-del" onclick="delSchueler(21)" style="float:right;margin-top:3px">×</button></td><td class="s1">Damian</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;R%C3%B6thlein%7CDamian|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;R%C3%B6thlein%7CDamian|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;R%C3%B6thlein%7CDamian|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;R%C3%B6thlein%7CDamian|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;R%C3%B6thlein%7CDamian|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;R%C3%B6thlein%7CDamian|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Schweizer <button class="col-del" onclick="delSchueler(22)" style="float:right;margin-top:3px">×</button></td><td class="s1">Noah</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Schweizer%7CNoah|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Schweizer%7CNoah|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Schweizer%7CNoah|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Schweizer%7CNoah|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Schweizer%7CNoah|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Schweizer%7CNoah|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Slach <button class="col-del" onclick="delSchueler(23)" style="float:right;margin-top:3px">×</button></td><td class="s1">Lotta</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Slach%7CLotta|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Slach%7CLotta|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Slach%7CLotta|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Slach%7CLotta|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Slach%7CLotta|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Slach%7CLotta|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Wagner <button class="col-del" onclick="delSchueler(24)" style="float:right;margin-top:3px">×</button></td><td class="s1">Nick</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Wagner%7CNick|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Wagner%7CNick|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Wagner%7CNick|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Wagner%7CNick|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Wagner%7CNick|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Wagner%7CNick|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Wagner <button class="col-del" onclick="delSchueler(25)" style="float:right;margin-top:3px">×</button></td><td class="s1">Tim</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Wagner%7CTim|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Wagner%7CTim|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Wagner%7CTim|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Wagner%7CTim|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Wagner%7CTim|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Wagner%7CTim|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr><tr><td class="s0">Weiblen <button class="col-del" onclick="delSchueler(26)" style="float:right;margin-top:3px">×</button></td><td class="s1">Emil</td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Weiblen%7CEmil|Vergessene%20HA&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Weiblen%7CEmil|Vergessene%20HA&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Weiblen%7CEmil|Fehlend&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Weiblen%7CEmil|Fehlend&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td><button class="cell-btn" onclick="toggleToday(&#39;6c&#39;,&#39;Weiblen%7CEmil|Entschuldigt&#39;)" oncontextmenu="openHistory(event,&#39;6c&#39;,&#39;Weiblen%7CEmil|Entschuldigt&#39;);return false;" title="Gedrückt halten für Verlauf"></button></td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td class="sum-td-bg sum-td-zero">–</td><td></td></tr></tbody><tfoot><tr><td class="s0">Summe</td><td class="s1"></td><td></td><td></td><td></td><td class="col-sum">3</td><td class="col-sum">2</td><td class="col-sum">1</td><td></td></tr></tfoot></table></div>
+
+<!-- History popover -->
+<div class="popover-bg" id="popover" style="display: none;" onclick="if(event.target===this)closePopover()">
+  <div class="popover">
+    <h3 id="popoverTitle">Cosoveanu Otilia – Vergessene HA</h3>
+    <div id="popoverList"><div class="popover-entry"><span>08.05.</span><button class="popover-del" onclick="deleteHistoryEntry(0)">löschen</button></div></div>
+    <div class="popover-actions">
+      <button class="btn" onclick="closePopover()">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Klasse-Sheet -->
+<div class="modal-bg" id="sheetKlasse" style="display: none;">
+  <div class="modal">
+    <h2 id="sheetKlasseTitle">6c bearbeiten</h2>
+    <div class="sheet-item" onclick="openUmbenennen()">
+      <span class="sheet-item-icon">✎</span><span class="sheet-item-label">Umbenennen</span>
+    </div>
+    <div class="sheet-item" onclick="openSpalteUmbenennen()">
+      <span class="sheet-item-icon">⇄</span><span class="sheet-item-label">Spalte umbenennen</span>
+    </div>
+    <div class="sheet-item" onclick="deleteKlasse()">
+      <span class="sheet-item-icon">🗑</span><span class="sheet-item-label danger">Klasse löschen</span>
+    </div>
+    <div class="modal-actions" style="margin-top:14px">
+      <button class="btn" onclick="closeModal(&#39;sheetKlasse&#39;)">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Umbenennen -->
+<div class="modal-bg" id="modalUmbenennen" style="display:none">
+  <div class="modal">
+    <h2>Klasse umbenennen</h2>
+    <input type="text" id="umbenennenInput" class="input-full" autocomplete="off" autocorrect="off">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal(&#39;modalUmbenennen&#39;)">Abbrechen</button>
+      <button class="btn btn-add" onclick="saveUmbenennen()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Spalte umbenennen -->
+<div class="modal-bg" id="modalSpalteUmbenennen" style="display:none">
+  <div class="modal">
+    <h2>Spalte umbenennen</h2>
+    <select id="spalteUmbenennenSelect" style="width:100%;margin-bottom:10px;font-size:16px;padding:10px 12px;border-radius:var(--radius-sm);border:0.5px solid var(--border2);background:var(--surface2);color:var(--text);-webkit-appearance:none;appearance:none"></select>
+    <input type="text" id="spalteUmbenennenInput" class="input-full" placeholder="Neuer Name" autocomplete="off" autocorrect="off">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal(&#39;modalSpalteUmbenennen&#39;)">Abbrechen</button>
+      <button class="btn btn-add" onclick="saveSpalteUmbenennen()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Neue Klasse -->
+<div class="modal-bg" id="modalKlasse" style="display:none">
+  <div class="modal">
+    <h2>Neue Klasse</h2>
+    <input type="text" id="newKlasseName" class="input-full" placeholder="z. B. 8b" autocomplete="off" autocorrect="off">
+    <div id="newSpaltenList"></div>
+    <button class="btn btn-add" onclick="addSpaltenInput()" style="margin-bottom:10px;font-size:13px">+ Spalte</button>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal(&#39;modalKlasse&#39;)">Abbrechen</button>
+      <button class="btn btn-add" onclick="saveNewKlasse()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Neue Spalte -->
+<div class="modal-bg" id="modalSpalte" style="display:none">
+  <div class="modal">
+    <h2>Neue Spalte</h2>
+    <input type="text" id="newSpaltenName" class="input-full" placeholder="Spaltenbezeichnung" autocomplete="off" autocorrect="off">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal(&#39;modalSpalte&#39;)">Abbrechen</button>
+      <button class="btn btn-add" onclick="saveNewSpalte()">Hinzufügen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Schüler hinzufügen -->
+<div class="modal-bg" id="modalSchueler" style="display: none;">
+  <div class="modal">
+    <h2>Schüler/in hinzufügen</h2>
+    <div class="input-row">
+      <div style="flex:1"><div class="lbl">Nachname</div>
+        <input type="text" id="newNachname" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Meier"></div>
+      <div style="flex:1"><div class="lbl">Vorname</div>
+        <input type="text" id="newVorname" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Tom"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal(&#39;modalSchueler&#39;)">Schließen</button>
+      <button class="btn btn-add" onclick="saveNewSchueler()">Hinzufügen</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV-Import -->
+<div class="modal-bg" id="modalCSV" style="display: none;">
+  <div class="modal">
+    <h2>Schüler per CSV importieren</h2>
+    <p class="hint">Spalte 1 = Nachname, Spalte 2 = Vorname. Trennzeichen: Semikolon oder Komma. Kopfzeile wird übersprungen.</p>
+    <div class="csv-drop" id="csvDrop" onclick="document.getElementById(&#39;csvFile&#39;).click()">CSV-Datei antippen zum Auswählen</div>
+    <input type="file" id="csvFile" accept=".csv,.txt" style="display:none" onchange="handleCSVFile(this)">
+    <textarea id="csvText" placeholder="...oder hier einfügen
+Meier;Tom
+Bauer;Anna"></textarea>
+    <div id="csvPreview" style="font-size:13px;color:var(--text2);margin-bottom:8px">27 Einträge erkannt, davon 27 neu</div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal(&#39;modalCSV&#39;)">Abbrechen</button>
+      <button class="btn btn-add" onclick="importCSV()">Importieren</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORE='anw_v6';
+
+function defaultDB(){
+  return{klassen:[
+    {id:'6c', name:'6c', spalten:['Vergessene HA','Fehlend','Entschuldigt'],schueler:[]},
+    {id:'9b', name:'9b', spalten:['Vergessene HA','Fehlend','Entschuldigt'],schueler:[]},
+    {id:'10b',name:'10b',spalten:['Vergessene HA','Fehlend','Entschuldigt'],schueler:[]},
+    {id:'10c',name:'10c',spalten:['Vergessene HA','Fehlend','Entschuldigt'],schueler:[]}
+  ],marks:{}};
+}
+
+// migrate old formats
+function migrate(db){
+  // schueler: string → {nachname,vorname}
+  db.klassen.forEach(kl=>{
+    kl.schueler=kl.schueler.map(s=>{
+      if(typeof s==='string'){const p=s.split(',').map(x=>x.trim());return{nachname:p[0]||s,vorname:p[1]||''};}
+      return s;
+    });
+  });
+  // marks: string → array of date-strings
+  Object.keys(db.marks).forEach(k=>{
+    if(typeof db.marks[k]==='string') db.marks[k]=[db.marks[k]];
+    else if(!Array.isArray(db.marks[k])) db.marks[k]=[];
+  });
+  return db;
+}
+
+let DB;
+try{const raw=localStorage.getItem(STORE);DB=raw?migrate(JSON.parse(raw)):defaultDB();}
+catch(e){DB=defaultDB();}
+
+function save(){try{localStorage.setItem(STORE,JSON.stringify(DB));}catch(e){alert('Speicherfehler: '+e.message);}}
+
+let cur=DB.klassen[0]?.id||null;
+
+function today(){return new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});}
+function mkey(klId,sch,sp){return klId+'§'+sch.nachname+'§'+sch.vorname+'§'+sp;}
+function getKl(id){return DB.klassen.find(k=>k.id===id);}
+function schId(s){return s.nachname+'|'+s.vorname;}
+function findSch(kl,id){return kl.schueler.find(s=>schId(s)===id);}
+
+// returns array of dates for this key (never null)
+function getDates(k){return Array.isArray(DB.marks[k])?DB.marks[k]:[];}
+// is today already marked?
+function markedToday(k){return getDates(k).includes(today());}
+// total count
+function countAll(k){return getDates(k).length;}
+
+function renderSelect(){
+  const sel=document.getElementById('klasseSelect');
+  sel.innerHTML=DB.klassen.map(k=>`<option value="${k.id}">${k.name}</option>`).join('');
+  if(cur&&getKl(cur))sel.value=cur;
+  else if(DB.klassen.length){cur=DB.klassen[0].id;sel.value=cur;}
+  sel.onchange=()=>{cur=sel.value;renderTable();};
+}
+
+function renderTable(){
+  const kl=getKl(cur);
+  const wrap=document.getElementById('tableWrap');
+  if(!kl){wrap.innerHTML='<div class="empty">Keine Klasse angelegt</div>';return;}
+
+  const rowT={},colT={};
+  kl.schueler.forEach(sch=>{
+    const id=schId(sch);rowT[id]={};
+    kl.spalten.forEach(sp=>{
+      const c=countAll(mkey(kl.id,sch,sp));
+      rowT[id][sp]=c;colT[sp]=(colT[sp]||0)+c;
+    });
+  });
+
+  const sort=document.getElementById('sortSelect').value;
+  let schueler=[...kl.schueler];
+  const sumOf=s=>kl.spalten.reduce((n,sp)=>n+rowT[schId(s)][sp],0);
+  if(sort==='vname') schueler.sort((a,b)=>a.vorname.localeCompare(b.vorname,'de')||a.nachname.localeCompare(b.nachname,'de'));
+  else if(sort==='sum_desc') schueler.sort((a,b)=>sumOf(b)-sumOf(a));
+  else if(sort==='sum_asc') schueler.sort((a,b)=>sumOf(a)-sumOf(b));
+  else schueler.sort((a,b)=>a.nachname.localeCompare(b.nachname,'de')||a.vorname.localeCompare(b.vorname,'de'));
+
+  let h='<table><thead><tr>';
+  h+=`<th class="s0" rowspan="2" style="vertical-align:bottom;border-bottom:0.5px solid var(--border)">Nachname</th>`;
+  h+=`<th class="s1" rowspan="2" style="vertical-align:bottom;border-bottom:0.5px solid var(--border)">Vorname</th>`;
+  kl.spalten.forEach((sp,si)=>{
+    h+=`<th><div style="display:flex;align-items:center;justify-content:center;gap:4px">${sp}<button class="col-del" onclick="delSpalte(${si})">×</button></div></th>`;
+  });
+  h+=`<th class="sum-group" colspan="${kl.spalten.length}">Summe je Kategorie</th>`;
+  h+=`<th rowspan="2" style="vertical-align:bottom;border-bottom:0.5px solid var(--border)">
+    <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
+      <button class="btn btn-add" style="font-size:12px;padding:4px 8px" onclick="openModal('modalSchueler')">+ Name</button>
+      <button class="btn btn-add" style="font-size:12px;padding:4px 8px" onclick="openModal('modalCSV')">CSV</button>
+    </div></th>`;
+  h+='</tr><tr class="subhead">';
+  kl.spalten.forEach(()=>h+=`<th>heute</th>`);
+  kl.spalten.forEach(sp=>h+=`<th class="sum-sub">${sp}</th>`);
+  h+='</tr></thead><tbody>';
+
+  if(kl.schueler.length===0){
+    h+=`<tr><td colspan="${kl.spalten.length*2+3}" style="text-align:center;padding:24px;color:var(--text2);font-size:14px">Noch keine Schüler – Namen eingeben oder CSV importieren</td></tr>`;
+  } else {
+    schueler.forEach(sch=>{
+      const origIdx=kl.schueler.findIndex(s=>schId(s)===schId(sch));
+      const id=schId(sch);
+      h+=`<tr>`;
+      h+=`<td class="s0">${sch.nachname} <button class="col-del" onclick="delSchueler(${origIdx})" style="float:right;margin-top:3px">×</button></td>`;
+      h+=`<td class="s1">${sch.vorname}</td>`;
+      // today-cells
+      kl.spalten.forEach(sp=>{
+        const k=mkey(kl.id,sch,sp);
+        const isToday=markedToday(k);
+        const past=countAll(k)-(isToday?1:0); // count excluding today
+        const esc=encodeURIComponent(id)+'|'+encodeURIComponent(sp);
+        h+=`<td><button class="cell-btn${isToday?' today':''}" onclick="toggleToday('${kl.id}','${esc}')" oncontextmenu="openHistory(event,'${kl.id}','${esc}');return false;" title="Gedrückt halten für Verlauf">`;
+        if(isToday) h+=`<span>✓</span><span class="date-chip">${today()}</span>`;
+        if(past>0) h+=`<span class="past-badge">${past>0?'+'+past:''}</span>`;
+        h+=`</button></td>`;
+      });
+      // sum-cells
+      kl.spalten.forEach(sp=>{
+        const c=rowT[id][sp];
+        h+=`<td class="sum-td-bg ${c>0?'sum-td':'sum-td-zero'}">${c>0?c:'–'}</td>`;
+      });
+      h+=`<td></td></tr>`;
+    });
+  }
+
+  h+='<tfoot><tr><td class="s0">Summe</td><td class="s1"></td>';
+  kl.spalten.forEach(()=>h+=`<td></td>`);
+  kl.spalten.forEach(sp=>{const c=colT[sp]||0;h+=`<td class="${c>0?'col-sum':''}">${c>0?c:'–'}</td>`});
+  h+=`<td></td></tr></tfoot></table>`;
+  wrap.innerHTML=h;
+}
+
+function toggleToday(klId,esc){
+  const p=esc.split('|');
+  const sp=decodeURIComponent(p[p.length-1]);
+  const id=decodeURIComponent(p.slice(0,-1).join('|'));
+  const kl=getKl(klId);
+  const sch=findSch(kl,id);if(!sch)return;
+  const k=mkey(klId,sch,sp);
+  if(!DB.marks[k])DB.marks[k]=[];
+  const t=today();
+  const idx=DB.marks[k].indexOf(t);
+  if(idx>=0) DB.marks[k].splice(idx,1); // unmark today
+  else DB.marks[k].push(t);             // mark today
+  if(DB.marks[k].length===0)delete DB.marks[k];
+  save();renderTable();
+}
+
+// History popover (long-press / right-click)
+let popoverState=null;
+function openHistory(e,klId,esc){
+  if(e)e.preventDefault();
+  const p=esc.split('|');
+  const sp=decodeURIComponent(p[p.length-1]);
+  const id=decodeURIComponent(p.slice(0,-1).join('|'));
+  const kl=getKl(klId);
+  const sch=findSch(kl,id);if(!sch)return;
+  const k=mkey(klId,sch,sp);
+  popoverState={klId,sch,sp,k};
+  const dates=getDates(k);
+  document.getElementById('popoverTitle').textContent=sch.nachname+' '+sch.vorname+' – '+sp;
+  const list=document.getElementById('popoverList');
+  if(dates.length===0){list.innerHTML='<div style="font-size:14px;color:var(--text2);padding:8px 0">Keine Einträge</div>';}
+  else{list.innerHTML=dates.map((d,i)=>`<div class="popover-entry"><span>${d}</span><button class="popover-del" onclick="deleteHistoryEntry(${i})">löschen</button></div>`).join('');}
+  document.getElementById('popover').style.display='flex';
+}
+function deleteHistoryEntry(i){
+  const{k}=popoverState;
+  const dates=getDates(k);
+  dates.splice(i,1);
+  if(dates.length===0)delete DB.marks[k]; else DB.marks[k]=dates;
+  save();
+  openHistory(null,popoverState.klId,encodeURIComponent(schId(popoverState.sch))+'|'+encodeURIComponent(popoverState.sp));
+  renderTable();
+}
+function closePopover(){document.getElementById('popover').style.display='none';popoverState=null;}
+
+// long-press support for touch
+let lpTimer=null;
+document.addEventListener('touchstart',e=>{
+  const btn=e.target.closest('.cell-btn');if(!btn)return;
+  const onclick=btn.getAttribute('onclick')||'';
+  const m=onclick.match(/toggleToday\('([^']+)','([^']+)'\)/);
+  if(!m)return;
+  lpTimer=setTimeout(()=>{lpTimer=null;openHistory(null,m[1],m[2]);},600);
+},{passive:true});
+document.addEventListener('touchend',()=>{if(lpTimer){clearTimeout(lpTimer);lpTimer=null;}},{passive:true});
+document.addEventListener('touchmove',()=>{if(lpTimer){clearTimeout(lpTimer);lpTimer=null;}},{passive:true});
+
+// CSV
+function parseCSVRows(text){
+  const lines=text.split(/[\r\n]+/).filter(l=>l.trim());
+  return lines.map(l=>{
+    const sep=l.includes(';')?';':',';
+    const parts=l.split(sep).map(s=>s.trim().replace(/^["']|["']$/g,''));
+    return{nachname:parts[0]||'',vorname:parts[1]||''};
+  }).filter(r=>r.nachname.length>0);
+}
+function looksLikeHeader(r){
+  const n=r.nachname.toLowerCase();
+  return['name','nachname','vorname','first','last','schüler'].some(h=>n.includes(h));
+}
+function handleCSVFile(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{document.getElementById('csvText').value=e.target.result;updateCSVPreview();};
+  reader.readAsText(file,'UTF-8');
+}
+function updateCSVPreview(){
+  let rows=parseCSVRows(document.getElementById('csvText').value);
+  if(rows.length&&looksLikeHeader(rows[0]))rows=rows.slice(1);
+  const kl=getKl(cur);
+  const neu=rows.filter(r=>!findSch(kl,schId(r)));
+  document.getElementById('csvPreview').textContent=rows.length>0?`${rows.length} Einträge erkannt, davon ${neu.length} neu`:'';
+}
+function importCSV(){
+  let rows=parseCSVRows(document.getElementById('csvText').value);
+  if(!rows.length)return;
+  if(looksLikeHeader(rows[0]))rows=rows.slice(1);
+  const kl=getKl(cur);
+  let added=0;
+  rows.forEach(r=>{if(r.nachname&&!findSch(kl,schId(r))){kl.schueler.push(r);added++;}});
+  save();renderTable();closeModal('modalCSV');
+  if(added<rows.length)alert(`${added} neu hinzugefügt, ${rows.length-added} bereits vorhanden.`);
+}
+const drop=document.getElementById('csvDrop');
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{
+  e.preventDefault();drop.classList.remove('over');
+  const file=e.dataTransfer.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{document.getElementById('csvText').value=ev.target.result;updateCSVPreview();};
+  reader.readAsText(file,'UTF-8');
+});
+document.getElementById('csvText').addEventListener('input',updateCSVPreview);
+
+// Klasse sheet
+function openKlasseSheet(){const kl=getKl(cur);if(!kl)return;document.getElementById('sheetKlasseTitle').textContent=kl.name+' bearbeiten';openModal('sheetKlasse');}
+function openUmbenennen(){closeModal('sheetKlasse');document.getElementById('umbenennenInput').value=getKl(cur).name;openModal('modalUmbenennen');setTimeout(()=>document.getElementById('umbenennenInput').select(),150);}
+function saveUmbenennen(){const n=document.getElementById('umbenennenInput').value.trim();if(!n)return;getKl(cur).name=n;save();renderSelect();renderTable();closeModal('modalUmbenennen');}
+function openSpalteUmbenennen(){
+  closeModal('sheetKlasse');const kl=getKl(cur);
+  const sel=document.getElementById('spalteUmbenennenSelect');
+  sel.innerHTML=kl.spalten.map((sp,i)=>`<option value="${i}">${sp}</option>`).join('');
+  document.getElementById('spalteUmbenennenInput').value=kl.spalten[0]||'';
+  sel.onchange=()=>{document.getElementById('spalteUmbenennenInput').value=kl.spalten[parseInt(sel.value)]||'';};
+  openModal('modalSpalteUmbenennen');
+}
+function saveSpalteUmbenennen(){
+  const kl=getKl(cur);const si=parseInt(document.getElementById('spalteUmbenennenSelect').value);
+  const n=document.getElementById('spalteUmbenennenInput').value.trim();if(!n)return;
+  kl.schueler.forEach(sch=>{const old=mkey(kl.id,sch,kl.spalten[si]);if(DB.marks[old]){DB.marks[mkey(kl.id,sch,n)]=DB.marks[old];delete DB.marks[old];}});
+  kl.spalten[si]=n;save();renderTable();closeModal('modalSpalteUmbenennen');
+}
+function deleteKlasse(){
+  const kl=getKl(cur);if(!confirm('Klasse "'+kl.name+'" und alle Daten löschen?'))return;
+  closeModal('sheetKlasse');
+  kl.schueler.forEach(sch=>kl.spalten.forEach(sp=>delete DB.marks[mkey(kl.id,sch,sp)]));
+  DB.klassen=DB.klassen.filter(k=>k.id!==cur);
+  cur=DB.klassen[0]?.id||null;save();renderSelect();renderTable();
+}
+function openModal(id){
+  document.getElementById(id).style.display='flex';
+  if(id==='modalCSV'){document.getElementById('csvText').value='';document.getElementById('csvPreview').textContent='';document.getElementById('csvFile').value='';}
+  if(id==='modalSchueler'){document.getElementById('newNachname').value='';document.getElementById('newVorname').value='';setTimeout(()=>document.getElementById('newNachname').focus(),100);return;}
+  const inp=document.querySelector('#'+id+' input[type=text]');
+  if(inp)setTimeout(()=>inp.focus(),100);
+}
+function closeModal(id){document.getElementById(id).style.display='none';}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.style.display='none';}));
+
+function addSpaltenInput(){
+  const d=document.createElement('div');d.style.cssText='display:flex;gap:6px;margin-bottom:6px';
+  d.innerHTML='<input type="text" placeholder="Spaltenname" autocomplete="off" autocorrect="off" style="flex:1;font-size:16px;padding:10px 12px;border-radius:7px;border:0.5px solid var(--border2);background:var(--surface2);color:var(--text)"><button class="col-del" style="padding:5px 9px" onclick="this.parentNode.remove()">×</button>';
+  document.getElementById('newSpaltenList').appendChild(d);
+}
+function saveNewKlasse(){
+  const name=document.getElementById('newKlasseName').value.trim();if(!name)return;
+  const inputs=document.querySelectorAll('#newSpaltenList input');
+  const spalten=[...inputs].map(i=>i.value.trim()).filter(Boolean);
+  if(!spalten.length)spalten.push('Vergessene HA','Fehlend');
+  const id='k'+Date.now();
+  DB.klassen.push({id,name,spalten,schueler:[]});
+  cur=id;save();renderSelect();renderTable();closeModal('modalKlasse');
+}
+function saveNewSpalte(){const n=document.getElementById('newSpaltenName').value.trim();if(!n)return;getKl(cur).spalten.push(n);save();renderTable();closeModal('modalSpalte');}
+function delSpalte(si){
+  const kl=getKl(cur);if(!confirm('Spalte "'+kl.spalten[si]+'" löschen?'))return;
+  kl.schueler.forEach(sch=>delete DB.marks[mkey(kl.id,sch,kl.spalten[si])]);
+  kl.spalten.splice(si,1);save();renderTable();
+}
+function saveNewSchueler(){
+  const nn=document.getElementById('newNachname').value.trim();
+  const vn=document.getElementById('newVorname').value.trim();
+  if(!nn)return;
+  const kl=getKl(cur);
+  if(!findSch(kl,nn+'|'+vn))kl.schueler.push({nachname:nn,vorname:vn});
+  save();renderTable();
+  document.getElementById('newNachname').value='';document.getElementById('newVorname').value='';
+  document.getElementById('newNachname').focus();
+}
+function delSchueler(si){
+  const kl=getKl(cur);const sch=kl.schueler[si];
+  if(!confirm(sch.nachname+(sch.vorname?' '+sch.vorname:'')+' entfernen?'))return;
+  kl.spalten.forEach(sp=>delete DB.marks[mkey(kl.id,sch,sp)]);
+  kl.schueler.splice(si,1);save();renderTable();
+}
+function clearKlasse(){
+  const kl=getKl(cur);if(!confirm('Alle Markierungen für '+kl.name+' zurücksetzen?'))return;
+  kl.schueler.forEach(sch=>kl.spalten.forEach(sp=>delete DB.marks[mkey(kl.id,sch,sp)]));
+  save();renderTable();
+}
+function exportCSV(){
+  const kl=getKl(cur);
+  const h=['Nachname','Vorname',...kl.spalten.map(s=>s+' (Daten)'),...kl.spalten.map(s=>s+' (Σ)')].join(';');
+  const rows=kl.schueler.map(sch=>{
+    const daten=kl.spalten.map(sp=>getDates(mkey(kl.id,sch,sp)).join(', '));
+    const summen=kl.spalten.map(sp=>countAll(mkey(kl.id,sch,sp)));
+    return[sch.nachname,sch.vorname,...daten,...summen].join(';');
+  });
+  const blob=new Blob([[h,...rows].join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=kl.name+'_anwesenheit.csv';a.click();
+}
+
+document.getElementById('newNachname').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('newVorname').focus();});
+document.getElementById('newVorname').addEventListener('keydown',e=>{if(e.key==='Enter')saveNewSchueler();});
+document.getElementById('newKlasseName').addEventListener('keydown',e=>{if(e.key==='Enter')saveNewKlasse();});
+document.getElementById('newSpaltenName').addEventListener('keydown',e=>{if(e.key==='Enter')saveNewSpalte();});
+document.getElementById('umbenennenInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveUmbenennen();});
+document.getElementById('spalteUmbenennenInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveSpalteUmbenennen();});
+
+renderSelect();renderTable();
+</script>
+
+
+</body></html>
